@@ -1,17 +1,5 @@
 const toggle = document.querySelector("#language-toggle");
 const localized = document.querySelectorAll("[data-lang]");
-const preferenceKey = "homepage-language";
-
-function preferredLanguage() {
-  const requested = new URLSearchParams(location.search).get("lang");
-  if (requested === "zh" || requested === "en") return requested;
-
-  try {
-    return localStorage.getItem(preferenceKey) === "zh" ? "zh" : "en";
-  } catch {
-    return "en";
-  }
-}
 
 function showLanguage(language) {
   const isChinese = language === "zh";
@@ -23,7 +11,8 @@ function showLanguage(language) {
   }
 }
 
-showLanguage(preferredLanguage());
+const requestedLanguage = new URLSearchParams(location.search).get("lang");
+showLanguage(requestedLanguage === "zh" ? "zh" : "en");
 toggle.hidden = false;
 
 toggle.addEventListener("click", () => {
@@ -31,12 +20,10 @@ toggle.addEventListener("click", () => {
   showLanguage(language);
 
   const url = new URL(location.href);
-  url.searchParams.set("lang", language);
-  history.replaceState(null, "", url);
-
-  try {
-    localStorage.setItem(preferenceKey, language);
-  } catch {
-    // The URL still preserves the selected language when storage is disabled.
+  if (language === "zh") {
+    url.searchParams.set("lang", "zh");
+  } else {
+    url.searchParams.delete("lang");
   }
+  history.replaceState(null, "", url);
 });
